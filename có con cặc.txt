@@ -1,0 +1,54 @@
+-- 🌟 AUTO NHẶT ĐỒ KHI NGƯỜI KHÁC VỨT - VIỆT NAM PIECE 🌟
+-- Hoạt động mượt - Hỗ trợ KRNL Mobile
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local lp = Players.LocalPlayer
+
+-- Danh sách từ khóa nhận diện đồ
+local whitelist = {"Trái", "Item", "Kiếm", "Vật", "Fruit"}
+
+-- Kiểm tra object có phải item cần nhặt không
+local function isValidItem(obj)
+	for _, keyword in ipairs(whitelist) do
+		if obj.Name:lower():find(keyword:lower()) then
+			if obj:IsA("Tool") and obj:FindFirstChild("Handle") then
+				return obj.Handle
+			elseif obj:IsA("Model") and obj:FindFirstChild("Handle") then
+				return obj.Handle
+			end
+		end
+	end
+	return nil
+end
+
+-- Nhặt item bằng touch
+local function touchItem(handle)
+	local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+	if not hrp or not handle then return end
+
+	pcall(function()
+		firetouchinterest(hrp, handle, 0)
+		wait(0.05)
+		firetouchinterest(hrp, handle, 1)
+	end)
+end
+
+-- Tự động nhặt vòng lặp
+task.spawn(function()
+	while true do
+		task.wait(0.2) -- nhanh hơn nhưng không lag
+		local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+		if not hrp then continue end
+
+		for _, obj in ipairs(Workspace:GetChildren()) do
+			local handle = isValidItem(obj)
+			if handle and (handle.Position - hrp.Position).Magnitude < 60 then
+				touchItem(handle)
+				print("✅ Đã nhặt: " .. obj.Name)
+			end
+		end
+	end
+end)
+
+print("🔥 Auto nhặt đồ Việt Nam Piece đã chạy!")
